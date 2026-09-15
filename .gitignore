@@ -9,6 +9,7 @@ Thumbs.db
 Desktop.ini
 
 # Editor / IDE
+.cursor/
 .vscode/
 .idea/
 *.swp
