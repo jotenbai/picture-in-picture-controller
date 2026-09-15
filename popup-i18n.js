@@ -73,10 +73,14 @@ const SEEK_MIN = 1;
 const SEEK_MAX = 120;
 
 function detectDefaultLocale() {
-  const ui = (chrome.i18n?.getUILanguage?.() || navigator.language || "en")
-    .toLowerCase()
-    .split("-")[0];
-  if (ui === "zh" || ui === "ja") return ui;
+  const raw =
+    chrome.i18n?.getUILanguage?.() ||
+    navigator.language ||
+    navigator.languages?.[0] ||
+    "en";
+  const normalized = String(raw).toLowerCase().replace(/_/g, "-");
+  if (normalized.startsWith("zh")) return "zh";
+  if (normalized.startsWith("ja")) return "ja";
   return "en";
 }
 

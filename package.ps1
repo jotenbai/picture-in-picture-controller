@@ -15,6 +15,7 @@ $rootFiles = @(
 
 $contentFiles = @("bridge.js", "pip-toggle.js")
 $iconFiles = @("icon16.png", "icon32.png", "icon48.png", "icon128.png")
+$localeDirs = @("en", "zh_CN", "ja")
 
 $manifestPath = Join-Path $Root "manifest.json"
 if (-not (Test-Path $manifestPath)) {
@@ -50,9 +51,16 @@ foreach ($f in $iconFiles) {
   Assert-FileExists (Join-Path $iconsDir $f) "icons\$f"
 }
 
+$localesRoot = Join-Path $Root "_locales"
+foreach ($locale in $localeDirs) {
+  $localeMsg = Join-Path (Join-Path $localesRoot $locale) "messages.json"
+  Assert-FileExists $localeMsg "_locales\$locale\messages.json"
+}
+
 $tempContent = Join-Path $tempDir "content"
 $tempIcons = Join-Path $tempDir "icons"
-New-Item -ItemType Directory -Path $tempDir, $tempContent, $tempIcons -Force | Out-Null
+$tempLocales = Join-Path $tempDir "_locales"
+New-Item -ItemType Directory -Path $tempDir, $tempContent, $tempIcons, $tempLocales -Force | Out-Null
 
 try {
   foreach ($f in $rootFiles) {
@@ -63,6 +71,12 @@ try {
   }
   foreach ($f in $iconFiles) {
     Copy-Item (Join-Path $iconsDir $f) (Join-Path $tempIcons $f)
+  }
+  foreach ($locale in $localeDirs) {
+    $srcLocaleDir = Join-Path $localesRoot $locale
+    $destLocale = Join-Path $tempLocales $locale
+    New-Item -ItemType Directory -Path $destLocale -Force | Out-Null
+    Copy-Item (Join-Path $srcLocaleDir "messages.json") (Join-Path $destLocale "messages.json")
   }
 
   if (Test-Path $zipPath) {

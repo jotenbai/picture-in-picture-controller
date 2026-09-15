@@ -3,7 +3,7 @@ const STORAGE_SEEK = "seekSeconds";
 
 const $ = (id) => document.getElementById(id);
 
-let currentLocale = "zh";
+let currentLocale = detectDefaultLocale();
 let seekSeconds = DEFAULT_SEEK_SECONDS;
 
 function clampSeek(value) {
@@ -13,7 +13,7 @@ function clampSeek(value) {
 }
 
 function applyLocale(locale) {
-  const strings = POPUP_I18N[locale] || POPUP_I18N.zh;
+  const strings = POPUP_I18N[locale] || POPUP_I18N.en;
   currentLocale = locale;
   document.documentElement.lang =
     locale === "zh" ? "zh-CN" : locale === "ja" ? "ja" : "en";
@@ -52,7 +52,7 @@ function applyLocale(locale) {
 }
 
 function refreshShortcutSeekLabels() {
-  const strings = POPUP_I18N[currentLocale] || POPUP_I18N.zh;
+  const strings = POPUP_I18N[currentLocale] || POPUP_I18N.en;
   $("shortcut-seek-back").textContent = formatSeekLabel(
     strings.shortcutSeekBack,
     seekSeconds

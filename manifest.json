@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "PiP Controller",
-  "version": "1.1",
-  "description": "Global hotkeys for YouTube & Bilibili picture-in-picture: toggle, pause/play, and skip back/forward.",
+  "name": "__MSG_extName__",
+  "version": "1.2",
+  "default_locale": "en",
+  "description": "__MSG_extDescription__",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -34,28 +35,28 @@
         "default": "Alt+W",
         "mac": "Alt+W"
       },
-      "description": "切换画中画（弹出/关闭）"
+      "description": "__MSG_cmdTogglePip__"
     },
     "2-seek-back": {
       "suggested_key": {
         "default": "Alt+A",
         "mac": "Alt+A"
       },
-      "description": "快退"
+      "description": "__MSG_cmdSeekBack__"
     },
     "3-toggle-play": {
       "suggested_key": {
         "default": "Alt+S",
         "mac": "Alt+S"
       },
-      "description": "暂停 / 播放"
+      "description": "__MSG_cmdTogglePlay__"
     },
     "4-seek-forward": {
       "suggested_key": {
         "default": "Alt+D",
         "mac": "Alt+D"
       },
-      "description": "快进"
+      "description": "__MSG_cmdSeekForward__"
     }
   },
   "action": {
@@ -63,7 +64,7 @@
       "16": "icons/icon16.png",
       "32": "icons/icon32.png"
     },
-    "default_title": "画中画控制器",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "popup.html"
   }
 }
