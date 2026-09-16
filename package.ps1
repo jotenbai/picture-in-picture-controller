@@ -1,95 +1,58 @@
-# Build a Chrome Web Store–ready ZIP from extension source files.
+# Build a Chrome Web Store-ready ZIP from extension/.
 # Usage: .\package.ps1
-# Output: pip-controller-v<version>.zip (version from manifest.json)
+# Output: pip-controller-v<version>.zip
 
 $ErrorActionPreference = "Stop"
 $Root = $PSScriptRoot
+$ExtensionRoot = Join-Path $Root "extension"
+$ManifestPath = Join-Path $ExtensionRoot "manifest.json"
 
-$rootFiles = @(
-  "manifest.json",
+if (-not (Test-Path $ManifestPath -PathType Leaf)) {
+  throw "extension\manifest.json not found"
+}
+
+$manifest = Get-Content $ManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+$version = [string]$manifest.version
+
+if ($version -notmatch '^\d+\.\d+$') {
+  throw "manifest version must use two numeric parts, for example 1.3"
+}
+
+$requiredPaths = @(
   "background.js",
   "popup.html",
   "popup.js",
-  "popup-i18n.js"
+  "popup-i18n.js",
+  "content\bridge.js",
+  "content\pip-toggle.js",
+  "icons\icon16.png",
+  "icons\icon32.png",
+  "icons\icon48.png",
+  "icons\icon128.png",
+  "_locales\en\messages.json",
+  "_locales\zh_CN\messages.json",
+  "_locales\ja\messages.json"
 )
 
-$contentFiles = @("bridge.js", "pip-toggle.js")
-$iconFiles = @("icon16.png", "icon32.png", "icon48.png", "icon128.png")
-$localeDirs = @("en", "zh_CN", "ja")
-
-$manifestPath = Join-Path $Root "manifest.json"
-if (-not (Test-Path $manifestPath)) {
-  throw "manifest.json not found in $Root"
-}
-
-$manifest = Get-Content $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
-$version = $manifest.version
-if (-not $version) {
-  throw "manifest.json has no version field"
-}
-
-$zipName = "pip-controller-v$version.zip"
-$zipPath = Join-Path $Root $zipName
-$tempDir = Join-Path ([System.IO.Path]::GetTempPath()) "pip-controller-package-$([Guid]::NewGuid().ToString('N'))"
-
-function Assert-FileExists([string]$path, [string]$label) {
-  if (-not (Test-Path $path)) {
-    throw "Missing $label : $path"
+foreach ($relativePath in $requiredPaths) {
+  $path = Join-Path $ExtensionRoot $relativePath
+  if (-not (Test-Path $path -PathType Leaf)) {
+    throw "Missing extension file: extension\$relativePath"
   }
 }
 
-foreach ($f in $rootFiles) {
-  Assert-FileExists (Join-Path $Root $f) $f
-}
-$contentDir = Join-Path $Root "content"
-$iconsDir = Join-Path $Root "icons"
-
-foreach ($f in $contentFiles) {
-  Assert-FileExists (Join-Path $contentDir $f) "content\$f"
-}
-foreach ($f in $iconFiles) {
-  Assert-FileExists (Join-Path $iconsDir $f) "icons\$f"
+$zipPath = Join-Path $Root "pip-controller-v$version.zip"
+if (Test-Path $zipPath) {
+  Remove-Item $zipPath -Force
 }
 
-$localesRoot = Join-Path $Root "_locales"
-foreach ($locale in $localeDirs) {
-  $localeMsg = Join-Path (Join-Path $localesRoot $locale) "messages.json"
-  Assert-FileExists $localeMsg "_locales\$locale\messages.json"
-}
+# Compress the contents, not the extension directory itself, so manifest.json
+# is placed at the root of the ZIP as required by the Chrome Web Store.
+Compress-Archive `
+  -Path (Join-Path $ExtensionRoot "*") `
+  -DestinationPath $zipPath `
+  -CompressionLevel Optimal
 
-$tempContent = Join-Path $tempDir "content"
-$tempIcons = Join-Path $tempDir "icons"
-$tempLocales = Join-Path $tempDir "_locales"
-New-Item -ItemType Directory -Path $tempDir, $tempContent, $tempIcons, $tempLocales -Force | Out-Null
-
-try {
-  foreach ($f in $rootFiles) {
-    Copy-Item (Join-Path $Root $f) (Join-Path $tempDir $f)
-  }
-  foreach ($f in $contentFiles) {
-    Copy-Item (Join-Path $contentDir $f) (Join-Path $tempContent $f)
-  }
-  foreach ($f in $iconFiles) {
-    Copy-Item (Join-Path $iconsDir $f) (Join-Path $tempIcons $f)
-  }
-  foreach ($locale in $localeDirs) {
-    $srcLocaleDir = Join-Path $localesRoot $locale
-    $destLocale = Join-Path $tempLocales $locale
-    New-Item -ItemType Directory -Path $destLocale -Force | Out-Null
-    Copy-Item (Join-Path $srcLocaleDir "messages.json") (Join-Path $destLocale "messages.json")
-  }
-
-  if (Test-Path $zipPath) {
-    Remove-Item $zipPath -Force
-  }
-
-  Compress-Archive -Path (Join-Path $tempDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
-  $sizeKb = [math]::Round((Get-Item $zipPath).Length / 1KB, 1)
-  Write-Host "OK: $zipPath ($sizeKb KB)"
-  Write-Host "Upload this ZIP in Chrome Web Store Developer Dashboard."
-}
-finally {
-  if (Test-Path $tempDir) {
-    Remove-Item -Recurse -Force $tempDir
-  }
-}
+$sizeKb = [math]::Round((Get-Item $zipPath).Length / 1KB, 1)
+Write-Host "OK: $zipPath ($sizeKb KB)"
+Write-Host "Upload this ZIP in Chrome Web Store Developer Dashboard."

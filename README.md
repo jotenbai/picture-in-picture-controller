@@ -36,7 +36,7 @@ After installing, complete [First-time setup](#first-time-setup) below.
 
 1. Clone this repo: `git clone https://github.com/jotenbai/picture-in-picture-controller.git`
 2. Open `chrome://extensions` → enable **Developer mode**
-3. **Load unpacked** → select the project folder (contains `manifest.json`)
+3. **Load unpacked** → select the repository's `extension` folder (contains `manifest.json`)
 4. Complete [First-time setup](#first-time-setup)
 
 ## First-time setup
@@ -60,15 +60,23 @@ This comes from **Chrome / OS** placement when recreating the video PiP window (
 ## Project structure
 
 ```
-├── manifest.json
-├── background.js
-├── popup.html / popup.js
-├── popup-i18n.js
-├── _locales/              # en / zh_CN / ja (Chrome Web Store + extension name)
-├── icons/
-└── content/
-    ├── bridge.js
-    └── pip-toggle.js
+├── extension/             # Select this folder in Load unpacked
+│   ├── manifest.json
+│   ├── background.js
+│   ├── popup.html / popup.js
+│   ├── popup-i18n.js
+│   ├── _locales/          # en / zh_CN / ja
+│   ├── icons/
+│   └── content/
+│       ├── bridge.js
+│       └── pip-toggle.js
+├── package.ps1
+└── webstore/
+    ├── webstore-description.txt
+    ├── webstore-permissions.txt
+    ├── privacy.md
+    ├── icon.png
+    └── screenshots/       # global / en / zh_CN / ja
 ```
 
 ## Permissions
@@ -82,7 +90,7 @@ This comes from **Chrome / OS** placement when recreating the video PiP window (
 
 ## License
 
-[MIT](LICENSE) · [Privacy Policy](PRIVACY.md)
+[MIT](LICENSE) · [Privacy Policy](webstore/privacy.md)
 
 ---
 
@@ -123,7 +131,7 @@ This comes from **Chrome / OS** placement when recreating the video PiP window (
    `git clone https://github.com/jotenbai/picture-in-picture-controller.git`
 2. 打开 `chrome://extensions`
 3. 开启右上角 **开发者模式**
-4. 点击 **加载已解压的扩展程序**，选择本项目文件夹（含 `manifest.json` 的目录）
+4. 点击 **加载已解压的扩展程序**，选择本仓库的 `extension` 文件夹（该目录内含 `manifest.json`）
 5. 按 [首次设置](#首次设置-1) 配置快捷键
 
 ### 首次设置
@@ -147,15 +155,23 @@ This comes from **Chrome / OS** placement when recreating the video PiP window (
 ### 项目结构
 
 ```
-├── manifest.json          # 扩展配置
-├── background.js          # 快捷键与标签页调度
-├── popup.html / popup.js  # 弹窗界面
-├── popup-i18n.js          # 弹窗文案（中 / 日 / 英）
-├── _locales/              # en / zh_CN / ja（商店名称与摘要）
-├── icons/                 # 16 / 32 / 48 / 128 图标
-└── content/
-    ├── bridge.js          # 快进 / 快退 / 播放（后台标签）
-    └── pip-toggle.js      # 画中画切换（按需注入）
+├── extension/                 # 「加载已解压的扩展程序」选择此目录
+│   ├── manifest.json          # 扩展配置
+│   ├── background.js          # 快捷键与标签页调度
+│   ├── popup.html / popup.js  # 弹窗界面
+│   ├── popup-i18n.js          # 弹窗文案（中 / 日 / 英）
+│   ├── _locales/              # en / zh_CN / ja（商店名称与摘要）
+│   ├── icons/                 # 16 / 32 / 48 / 128 图标
+│   └── content/
+│       ├── bridge.js          # 快进 / 快退 / 播放（后台标签）
+│       └── pip-toggle.js      # 画中画切换（按需注入）
+├── package.ps1                # 生成商店上传 ZIP
+└── webstore/                  # Chrome 商店资料（不打入扩展 ZIP）
+    ├── webstore-description.txt   # 商店说明（英 / 中 / 日）
+    ├── webstore-permissions.txt   # 商店权限理由
+    ├── privacy.md                 # 隐私政策
+    ├── icon.png                   # 商店图标原图
+    └── screenshots/               # global / en / zh_CN / ja
 ```
 
 ### 权限说明
@@ -169,4 +185,4 @@ This comes from **Chrome / OS** placement when recreating the video PiP window (
 
 ### 许可证
 
-[MIT](LICENSE) · [Privacy Policy](PRIVACY.md)
+[MIT](LICENSE) · [Privacy Policy](webstore/privacy.md)
