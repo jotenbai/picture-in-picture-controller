@@ -72,11 +72,11 @@ This comes from **Chrome / OS** placement when recreating the video PiP window (
 │       └── pip-toggle.js
 ├── package.ps1
 └── webstore/
-    ├── webstore-description.txt
-    ├── webstore-permissions.txt
+    ├── description.txt
+    ├── permissions.txt
     ├── privacy.md
     ├── icon.png
-    └── screenshots/       # global / en / zh_CN / ja
+    └── screenshots/       # Flat files: global1.jpg, en1.jpg, etc.
 ```
 
 ## Permissions
@@ -167,11 +167,11 @@ This comes from **Chrome / OS** placement when recreating the video PiP window (
 │       └── pip-toggle.js      # 画中画切换（按需注入）
 ├── package.ps1                # 生成商店上传 ZIP
 └── webstore/                  # Chrome 商店资料（不打入扩展 ZIP）
-    ├── webstore-description.txt   # 商店说明（英 / 中 / 日）
-    ├── webstore-permissions.txt   # 商店权限理由
+    ├── description.txt            # 商店说明（英 / 中 / 日）
+    ├── permissions.txt            # 商店权限理由
     ├── privacy.md                 # 隐私政策
     ├── icon.png                   # 商店图标原图
-    └── screenshots/               # global / en / zh_CN / ja
+    └── screenshots/               # 平铺：global1.jpg、zh_CN1.jpg 等
 ```
 
 ### 权限说明
